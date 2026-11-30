@@ -12,8 +12,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure CMake
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Check source files
+        run: |
+          Get-ChildItem -Recurse -File Source
+
+      - name: Configure CMake (Auto-detect Visual Studio x64)
+        run: cmake -B build -A x64
 
       - name: Build Release VST3 & Standalone
         run: cmake --build build --config Release --parallel
@@ -62,12 +66,14 @@ jobs:
           )
           [System.IO.File]::WriteAllLines("dist\CAI_DAT_NGAY.bat", $batLines, [System.Text.UTF8Encoding]::new($false))
 
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          if (Test-Path $iscc) {
-              & $iscc "scripts\installer.iss"
-              if (Test-Path "scripts\Output\VocalPureNR_Setup_v1.0.0_Win64.exe") {
-                  Copy-Item "scripts\Output\VocalPureNR_Setup_v1.0.0_Win64.exe" "dist\"
+          if (Test-Path "scripts\installer.iss") {
+              $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+              if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+              if (Test-Path $iscc) {
+                  & $iscc "scripts\installer.iss"
+                  if (Test-Path "scripts\Output\VocalPureNR_Setup_v1.0.0_Win64.exe") {
+                      Copy-Item "scripts\Output\VocalPureNR_Setup_v1.0.0_Win64.exe" "dist\"
+                  }
               }
           }
 
